@@ -45,9 +45,7 @@ void ToggleSmartShift::press() {
         run_task([self_weak = self<ToggleSmartShift>()]() {
             if (auto self = self_weak.lock()) {
                 auto status = self->_smartshift->getStatus();
-                status.setActive = true;
-                status.active = !status.active;
-                self->_smartshift->setStatus(status);
+                self->_smartshift->setActive(!status.active);
             }
         });
     }

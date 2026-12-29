@@ -35,7 +35,7 @@ ToggleHiresScroll::ToggleHiresScroll(
         logPrintf(WARN, "%s:%d: HiresScroll feature not found, cannot use "
                         "ToggleHiresScroll action.",
                   _device->hidpp20().devicePath().c_str(),
-                  _device->hidpp20().devicePath().c_str());
+                  _device->hidpp20().deviceIndex());
 }
 
 void ToggleHiresScroll::press() {
@@ -44,8 +44,8 @@ void ToggleHiresScroll::press() {
         run_task([self_weak = self<ToggleHiresScroll>()]() {
             if (auto self = self_weak.lock()) {
                 auto mode = self->_hires_scroll->getMode();
-                mode ^= backend::hidpp20::HiresScroll::HiRes;
-                self->_hires_scroll->setMode(mode);
+                self->_hires_scroll->setHires(
+                        !(mode & backend::hidpp20::HiresScroll::HiRes));
             }
         });
     }

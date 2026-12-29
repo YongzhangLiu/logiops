@@ -39,6 +39,8 @@ namespace logid::features {
 
         void setStatus(Status status);
 
+        void setActive(bool active);
+
         [[nodiscard]] const backend::hidpp20::SmartShift::Defaults& getDefaults() const;
 
         [[nodiscard]] bool supportsTorque() const;

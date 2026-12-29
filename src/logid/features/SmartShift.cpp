@@ -93,6 +93,19 @@ void SmartShift::setStatus(Status status) {
     _smartshift->setStatus(status);
 }
 
+void SmartShift::setActive(bool active) {
+    std::unique_lock lock(_config_mutex);
+    auto& config = _config.get();
+    if (!config.has_value())
+        config = config::SmartShift{};
+    config.value().on = active;
+
+    Status status{};
+    status.setActive = true;
+    status.active = active;
+    _smartshift->setStatus(status);
+}
+
 const hidpp20::SmartShift::Defaults& SmartShift::getDefaults() const {
     return _defaults;
 }
@@ -133,18 +146,13 @@ std::tuple<uint8_t, uint8_t, uint8_t> SmartShift::IPC::getConfig() const {
 }
 
 void SmartShift::IPC::setActive(bool active, bool clear) {
-    std::unique_lock lock(_parent._config_mutex);
-    auto& config = _parent._config.get();
     if (clear) {
+        std::unique_lock lock(_parent._config_mutex);
+        auto& config = _parent._config.get();
         if (config.has_value())
             config.value().on.reset();
     } else {
-        if (!config.has_value())
-            config = config::SmartShift{};
-        config.value().on = active;
-        Status status{};
-        status.active = active, status.setActive = true;
-        _parent.setStatus(status);
+        _parent.setActive(active);
     }
 }
 

@@ -128,6 +128,59 @@ void HiresScroll::setMode(uint8_t mode) {
     _hires_scroll->setMode(mode);
 }
 
+config::HiresScroll& HiresScroll::_parentConfig() {
+    auto& config = _config.get();
+    if (!config.has_value()) {
+        config = config::HiresScroll();
+    } else if (std::holds_alternative<bool>(config.value())) {
+        bool hires = std::get<bool>(config.value());
+        auto new_config = config::HiresScroll();
+        new_config.hires = hires;
+        config = new_config;
+    }
+
+    return std::get<config::HiresScroll>(config.value());
+}
+
+void HiresScroll::setHires(bool hires) {
+    std::unique_lock lock(_config_mutex);
+    _parentConfig().hires = hires;
+
+    _mask |= hidpp20::HiresScroll::Mode::HiRes;
+    if (hires)
+        _mode |= hidpp20::HiresScroll::Mode::HiRes;
+    else
+        _mode &= ~hidpp20::HiresScroll::Mode::HiRes;
+
+    _configure();
+}
+
+void HiresScroll::setInvert(bool invert) {
+    std::unique_lock lock(_config_mutex);
+    _parentConfig().invert = invert;
+
+    _mask |= hidpp20::HiresScroll::Mode::Inverted;
+    if (invert)
+        _mode |= hidpp20::HiresScroll::Mode::Inverted;
+    else
+        _mode &= ~hidpp20::HiresScroll::Mode::Inverted;
+
+    _configure();
+}
+
+void HiresScroll::setTarget(bool target) {
+    std::unique_lock lock(_config_mutex);
+    _parentConfig().target = target;
+
+    _mask |= hidpp20::HiresScroll::Mode::Target;
+    if (target)
+        _mode |= hidpp20::HiresScroll::Mode::Target;
+    else
+        _mode &= ~hidpp20::HiresScroll::Mode::Target;
+
+    _configure();
+}
+
 void HiresScroll::_makeGesture(std::shared_ptr<actions::Gesture>& gesture,
                                std::optional<config::Gesture>& config,
                                const std::string& direction) {
@@ -224,63 +277,22 @@ std::tuple<bool, bool, bool> HiresScroll::IPC::getConfig() const {
     }
 }
 
-config::HiresScroll& HiresScroll::IPC::_parentConfig() {
-    auto& config = _parent._config.get();
-    if (!config.has_value()) {
-        config = config::HiresScroll();
-    } else if (std::holds_alternative<bool>(config.value())) {
-        bool hires = std::get<bool>(config.value());
-        auto new_config = config::HiresScroll();
-        new_config.hires = hires;
-        config = new_config;
-    }
-
-    return std::get<config::HiresScroll>(config.value());
-}
-
 void HiresScroll::IPC::setHires(bool hires) {
-    std::unique_lock lock(_parent._config_mutex);
-    _parentConfig().hires = hires;
-
-    _parent._mask |= hidpp20::HiresScroll::Mode::HiRes;
-    if (hires)
-        _parent._mode |= hidpp20::HiresScroll::Mode::HiRes;
-    else
-        _parent._mode &= ~hidpp20::HiresScroll::Mode::HiRes;
-
-    _parent._configure();
+    _parent.setHires(hires);
 }
 
 void HiresScroll::IPC::setInvert(bool invert) {
-    std::unique_lock lock(_parent._config_mutex);
-    _parentConfig().invert = invert;
-
-    _parent._mask |= hidpp20::HiresScroll::Mode::Inverted;
-    if (invert)
-        _parent._mode |= hidpp20::HiresScroll::Mode::Inverted;
-    else
-        _parent._mode &= ~hidpp20::HiresScroll::Mode::Inverted;
-
-    _parent._configure();
+    _parent.setInvert(invert);
 }
 
 void HiresScroll::IPC::setTarget(bool target) {
-    std::unique_lock lock(_parent._config_mutex);
-    _parentConfig().target = target;
-
-    _parent._mask |= hidpp20::HiresScroll::Mode::Target;
-    if (target)
-        _parent._mode |= hidpp20::HiresScroll::Mode::Target;
-    else
-        _parent._mode &= ~hidpp20::HiresScroll::Mode::Target;
-
-    _parent._configure();
+    _parent.setTarget(target);
 }
 
 void HiresScroll::IPC::setUp(const std::string& type) {
     std::unique_lock lock(_parent._config_mutex);
 
-    auto& config = _parentConfig();
+    auto& config = _parent._parentConfig();
 
     if (!config.up.has_value()) {
         config.up = config::NoGesture();
@@ -300,7 +312,7 @@ void HiresScroll::IPC::setUp(const std::string& type) {
 void HiresScroll::IPC::setDown(const std::string& type) {
     std::unique_lock lock(_parent._config_mutex);
 
-    auto& config = _parentConfig();
+    auto& config = _parent._parentConfig();
 
     if (!config.down.has_value()) {
         config.down = config::NoGesture();

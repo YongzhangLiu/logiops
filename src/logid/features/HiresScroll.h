@@ -40,11 +40,19 @@ namespace logid::features {
 
         void setMode(uint8_t mode);
 
+        void setHires(bool hires);
+
+        void setInvert(bool invert);
+
+        void setTarget(bool target);
+
     protected:
         explicit HiresScroll(Device* dev);
 
     private:
         void _makeConfig();
+
+        config::HiresScroll& _parentConfig();
 
         EventHandlerLock<backend::hidpp::Device> _ev_handler;
 
@@ -75,8 +83,6 @@ namespace logid::features {
             void setDown(const std::string& type);
 
         private:
-            config::HiresScroll& _parentConfig();
-
             HiresScroll& _parent;
         };
 
