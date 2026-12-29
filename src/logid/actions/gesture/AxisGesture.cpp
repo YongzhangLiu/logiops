@@ -136,9 +136,10 @@ bool AxisGesture::wheelCompatibility() const {
 
 void AxisGesture::setHiresMultiplier(double multiplier) {
     _hires_multiplier = multiplier;
+    _multiplier = 1;
     if (_input_axis.has_value()) {
         if (InputDevice::getLowResAxis(_input_axis.value()) != -1)
-            _multiplier = _config.axis_multiplier.value_or(1) * multiplier;
+            _multiplier = multiplier;
     }
 }
 
@@ -172,7 +173,6 @@ void AxisGesture::setAxis(const std::string& axis) {
 void AxisGesture::setMultiplier(double multiplier) {
     std::unique_lock lock(_config_mutex);
     _config.axis_multiplier = multiplier;
-    _multiplier = multiplier;
     setHiresMultiplier(_hires_multiplier);
 }
 
